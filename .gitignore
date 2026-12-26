@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+
+# Local runtime files
+clips/
+settings.json
+
+# IDE / OS
+.vs/
+.vscode/
+*.user
+Thumbs.db
