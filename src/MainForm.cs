@@ -26,6 +26,7 @@ public sealed class MainForm : Form
 
     private readonly AppSettings _settings;
     private readonly Recorder _recorder;
+    private readonly RecordingIndicatorForm _indicator;
     private readonly NotifyIcon _trayIcon;
     private readonly ToolStripMenuItem _trayToggleItem;
     private readonly Icon _idleIcon;
@@ -59,6 +60,7 @@ public sealed class MainForm : Form
     {
         _settings = AppSettings.Load();
         _recorder = new Recorder();
+        _indicator = new RecordingIndicatorForm();
 
         _idleIcon = CreateTrayIcon(Color.FromArgb(113, 113, 122), Color.FromArgb(244, 244, 245));
         _recordingIcon = CreateTrayIcon(AccentRed, Color.White);
@@ -178,6 +180,7 @@ public sealed class MainForm : Form
             _timerLabel.Text = elapsed.TotalHours >= 1
                 ? elapsed.ToString(@"hh\:mm\:ss")
                 : elapsed.ToString(@"mm\:ss");
+            _indicator.UpdateElapsed(elapsed);
         };
     }
 
@@ -272,6 +275,7 @@ public sealed class MainForm : Form
 
         UnregisterCurrentHotkey();
         _durationTimer.Stop();
+        _indicator.Dispose();
         _recorder.Dispose();
         _trayIcon.Visible = false;
         _trayIcon.Dispose();
@@ -421,6 +425,7 @@ public sealed class MainForm : Form
             _trayToggleItem.Text = "Остановить запись";
             _trayIcon.Icon = _recordingIcon;
             Icon = _recordingIcon;
+            _indicator.ShowIndicator();
             _hintLabel.Text = "Повторное нажатие завершит запись";
         }
         else
@@ -433,6 +438,7 @@ public sealed class MainForm : Form
             _trayToggleItem.Text = "Начать запись";
             _trayIcon.Icon = _idleIcon;
             Icon = _idleIcon;
+            _indicator.HideIndicator();
         }
         UpdateTrayText();
     }
